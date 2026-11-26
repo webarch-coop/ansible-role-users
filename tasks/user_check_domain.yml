@@ -25,22 +25,56 @@
               - 9.9.9.9
           register: users_domain_nameserver_record_info
 
-        - name: Debug users_domain_nameserver_record_info.results
-          ansible.builtin.debug:
-            var: users_domain_nameserver_record_info.results
+        - name: Debug community.dns.nameserver_record_info results
+          block:
 
-        - name: "Set a fact for the community.dns.nameserver_record_info results for {{ users_domain }}"
+            - name: Debug users_domain_nameserver_record_info
+              ansible.builtin.debug:
+                var: users_domain_nameserver_record_info
+
+            - name: Debug users_domain_nameserver_record_info.results
+              ansible.builtin.debug:
+                var: users_domain_nameserver_record_info.results
+
+            - name: Debug users_domain_nameserver_record_info.results | ansible.builtin.type_debug
+              ansible.builtin.debug:
+                msg: "{{ users_domain_nameserver_record_info.results | ansible.builtin.type_debug  }}"
+
+            - name: Debug users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address')
+              ansible.builtin.debug:
+                msg: "{{ users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address') }}"
+
+            - name: Debug users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address') is ansible.utils.ipv4
+              ansible.builtin.debug:
+                msg: "{{ users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address') is ansible.utils.ipv4 }}"
+
+          tags:
+            - debug
+
+        - name: "Set users_domain_dig_result to null as the community.dns.nameserver_record_info query failed for {{ users_domain }}"
+          ansible.builtin.set_fact:
+            users_domain_dig_result: null
+          when:
+            (users_domain_nameserver_record_info.results is not defined) or
+            (users_domain_nameserver_record_info.results | ansible.builtin.type_debug != "list") or
+            (users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address') == {}) or
+            (users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address') is not ansible.utils.ipv4)
+
+        - name: "Set users_domain_dig_result to the returned IPv4 address as the community.dns.nameserver_record_info query suceeded for {{ users_domain }}"
           ansible.builtin.set_fact:
             users_domain_dig_result: "{{ users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address') }}"
           when:
             - users_domain_nameserver_record_info.results is defined
             - users_domain_nameserver_record_info.results | ansible.builtin.type_debug == "list"
-            - users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address') is ansible.utils.ipv4
+            - (users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address')) != {}
+            - (users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address')) is ansible.utils.ipv4
 
         - name: Debug users_domain_dig_result
           ansible.builtin.debug:
             var: users_domain_dig_result
           when: users_domain_dig_result is defined
+          tags:
+            - debug
 
         - name: Lookup IPv4 address in a block to enable alternative lookup on failure
           block:
@@ -56,15 +90,33 @@
               retries: 10
               delay: 1
 
+            - name: Debug users_domain_dig_query
+              ansible.builtin.debug:
+                var: users_domain_dig_query
+              when: users_domain_dig_query is ansible.builtin.defined
+              tags:
+                - debug
+
             - name: "Set a fact for the domain query result for {{ users_domain }}"
               ansible.builtin.set_fact:
                 users_domain_dig_result: "{{ users_domain_dig_query[0] }}"
+              when: users_domain_dig_query[0] is ansible.builtin.defined
+              tags:
+                - debug
+
+            - name: Debug users_domain_dig_result
+              ansible.builtin.debug:
+                var: users_domain_dig_result
+              when: users_domain_dig_result is ansible.builtin.defined
+              tags:
+                - debug
 
           rescue:
 
             - name: Debug users_domain_dig_query
               ansible.builtin.debug:
                 var: users_domain_dig_query
+              when: users_domain_dig_query is ansible.builtin.defined
 
             - name: "Lookup IPv4 address using dig on {{ inventory_hostname }} for {{ users_domain }}"
               ansible.builtin.command:
@@ -82,7 +134,7 @@
                   - "On {{ inventory_hostname }} was:"
                   - "{{ users_domain_dig_command.stdout }}"
               when: >-
-                (users_domain_dig_command.stdout_lines ==[]) or
+                (users_domain_dig_command.stdout_lines == []) or
                 (users_domain_dig_command.stdout_lines[-1] is not ansible.utils.ipv4_address)
 
             - name: "Set a fact for the result from running dig +short {{ users_domain }}"
@@ -93,8 +145,11 @@
                 - users_domain_dig_command.stdout_lines[-1] is ansible.utils.ipv4_address
 
           when: >-
+            (users_domain_dig_result is not ansible.builtin.defined) or
+            (users_domain_dig_result is not ansible.utils.ipv4) or
             (users_domain_nameserver_record_info.results is not defined) or
             (users_domain_nameserver_record_info.results | ansible.builtin.type_debug != "list") or
+            (users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address') == {}) or
             (users_domain_nameserver_record_info.results | community.general.json_query('[0].result[0].entries[0].address') is not ansible.utils.ipv4)
 
     - name: Debug domain name and IP address
@@ -135,8 +190,6 @@
         - users_domain_dig_result not in ansible_facts.all_ipv4_addresses
         - (users_domain_check is not defined) or (users_domain_check is defined and users_domain_check != "strict")
         - (users_reverse_proxy is not defined) or (users_reverse_proxy != "cloudflare")
-      tags:
-        - debug
 
     - name: "Fail if {{ users_domain }} which resolves to {{ users_domain_dig_result }} doesn't resolve to an IP address assigned to this server"
       ansible.builtin.fail:
