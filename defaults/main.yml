@@ -38,6 +38,7 @@ users_apache_chroot_mount_dirs:
 users_apache_variable_slash_replace: _-_
 users_disallowed_usernames:
   - "{{ users_basedir | regex_replace('^\/') }}"
+  - md
   - html
   - localhost
   - wsh
