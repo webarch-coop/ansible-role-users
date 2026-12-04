@@ -13,6 +13,16 @@
 - name: Generate Apache config and enable / disable the config and restart Apache
   block:
 
+    - name: "Users Apache systemd config in place for {{ user.key }}"
+      ansible.builtin.template:
+        src: apache_systemd.conf.j2
+        dest: "/etc/systemd/system/apache2.service.d/{{ user.key }}.conf"
+        mode: "0644"
+        owner: root
+        group: root
+        backup: true
+      register: users_apache_systemd_file
+
     - name: "Set a fact for the Apache MDomains to be used when users_cert is user for {{ user.key }}"
       ansible.builtin.set_fact:
         users_apache_mdomains: "{{ users_apache_mdomain_first + (users_apache_server_names | ansible.builtin.difference(users_apache_mdomain_first) | sort) }}"
@@ -79,7 +89,7 @@
           ansible.builtin.command:
             cmd: "a2ensite {{ user.key }}"
           register: users_a2ensite
-          changed_when: ( "already enabled" not in users_a2ensite.stdout )
+          changed_when: ("already enabled" not in users_a2ensite.stdout)
 
         - name: "Run apache2ctl configtest to check /etc/apache2/sites-enabled/{{ user.key }}.conf"
           ansible.builtin.command:
@@ -103,7 +113,7 @@
           when:
             - not ansible_check_mode
             - users_apache2ctl_configtest is defined
-            - ( "Syntax OK" in users_apache2ctl_configtest.stderr )
+            - ("Syntax OK" in users_apache2ctl_configtest.stderr)
 
       rescue:
 
@@ -175,10 +185,11 @@
               The configtest stderr output was {{ users_apache2ctl_configtest.stderr }}
 
       when: >-
-        ( ( users_apache_conf.changed | bool ) or
-        ( not users_apache_conf_site_enabled_symlink.stat.exists | bool ) ) and
-        ( ( user.value.users_apache_virtual_hosts_enabled is not defined ) or
-        ( user.value.users_apache_virtual_hosts_enabled is defined and user.value.users_apache_virtual_hosts_enabled | bool ) )
+        (users_apache_systemd_file.changed | bool) or
+        (((users_apache_conf.changed | bool) or
+        (not users_apache_conf_site_enabled_symlink.stat.exists | bool)) and
+        ((user.value.users_apache_virtual_hosts_enabled is not defined) or
+        (user.value.users_apache_virtual_hosts_enabled is defined and user.value.users_apache_virtual_hosts_enabled | bool)))
 
     - name: Apache sites-enabled symlink absent
       block:
@@ -206,7 +217,7 @@
                 cmd: apache2ctl configtest
               check_mode: false
               changed_when: false
-              failed_when: ( "Syntax OK" not in users_apache2ctl_configtest.stderr )
+              failed_when: ("Syntax OK" not in users_apache2ctl_configtest.stderr)
               register: users_apache2ctl_configtest
 
             - name: "Apache restarted for {{ user.key }}"
@@ -223,7 +234,7 @@
               delay: 10
               when:
                 - users_apachectl_configtest is defined
-                - ( "Syntax OK" in users_apachectl_configtest.stderr )
+                - ("Syntax OK" in users_apachectl_configtest.stderr)
 
           when:
             - users_a2dissite.changed is defined
@@ -350,7 +361,7 @@
 
       when:
         - users_apache_modules_loaded is defined
-        - ( "md" in users_apache_modules_loaded )
+        - ("md" in users_apache_modules_loaded)
 
   tags:
     - users

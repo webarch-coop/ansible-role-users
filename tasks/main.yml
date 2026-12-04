@@ -14,9 +14,9 @@
       - "The tasks in the Users role are not being run since the users variable is not defined, empty or not a dictionary."
       - "Debug users | type_debug: {{ users | ansible.builtin.type_debug }}"
   when: >-
-    ( users is not defined ) or
-    ( users is defined and users | ansible.builtin.type_debug != "dict" ) or
-    ( users is defined and users == {} )
+    (users is not defined) or
+    (users is defined and users | ansible.builtin.type_debug != "dict") or
+    (users is defined and users == {})
   tags:
     - debug
     - users

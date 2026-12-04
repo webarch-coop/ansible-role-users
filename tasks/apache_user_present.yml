@@ -11,15 +11,6 @@
 - name: Users Apache configuration
   block:
 
-    - name: "Users Apache systemd config in place for {{ user.key }}"
-      ansible.builtin.template:
-        src: apache_systemd.conf.j2
-        dest: "/etc/systemd/system/apache2.service.d/{{ user.key }}.conf"
-        mode: "0644"
-        owner: root
-        group: root
-        backup: true
-
     - name: "Apache suEXEC config present for {{ user.key }}"
       ansible.builtin.template:
         src: suexec.j2

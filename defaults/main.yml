@@ -38,9 +38,10 @@ users_apache_chroot_mount_dirs:
 users_apache_variable_slash_replace: _-_
 users_disallowed_usernames:
   - "{{ users_basedir | regex_replace('^\/') }}"
-  - md
+  - apache
   - html
   - localhost
+  - md
   - wsh
 # Either don't set users_domain_check or set it to "slack" for warnings rather
 # than failures when domains don't resolve to one of the servers IPv4 addresses
