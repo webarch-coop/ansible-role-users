@@ -11,6 +11,11 @@
 - name: Apache user absent
   block:
 
+    - name: "Users Apache systemd config absent for {{ user.key }}"
+      ansible.builtin.file:
+        path: "/etc/systemd/system/apache2.service.d/{{ user.key }}.conf"
+        state: absent
+
     - name: "Check the Apache sites-enabled symlink for {{ user.key }}"
       ansible.builtin.stat:
         path: "/etc/apache2/sites-enabled/{{ user.key }}.conf"

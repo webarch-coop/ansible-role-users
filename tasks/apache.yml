@@ -26,7 +26,7 @@
         - name: No mods enabled
           ansible.builtin.set_fact:
             users_apache_modules_loaded: []
-          when: ( "No module matches" in users_apache_modules_check.stderr )
+          when: ("No module matches" in users_apache_modules_check.stderr)
 
     - name: Set an array of loaded Apache modules
       block:
@@ -57,14 +57,14 @@
     - name: Check that Apache suexec is enabled when users_apache_chroot_suexec is true
       ansible.builtin.assert:
         that:
-          - ( "suexec" in users_apache_modules_loaded )
+          - ("suexec" in users_apache_modules_loaded)
         quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
       when: users_apache_chroot_suexec
 
     - name: Check that Apache proxy_fcgi is enabled when users_phpfpm is true
       ansible.builtin.assert:
         that:
-          - ( "proxy_fcgi" in users_apache_modules_loaded )
+          - ("proxy_fcgi" in users_apache_modules_loaded)
         quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
       when: users_phpfpm
 
@@ -74,14 +74,14 @@
     - name: Apache chroot present configuration
       ansible.builtin.include_tasks: apache_chroot_present.yml
       when:
-        - ( users_apache_chroot is defined ) and ( users_apache_chroot )
-        - ( users_apache_chroot_dir is defined )
+        - (users_apache_chroot is defined) and (users_apache_chroot)
+        - (users_apache_chroot_dir is defined)
 
     - name: Apache chroot absent configuration
       ansible.builtin.include_tasks: apache_chroot_absent.yml
       when:
-        - ( users_apache_chroot_remove is defined ) and ( users_apache_chroot_remove )
-        - ( users_apache_chroot is defined ) and ( not users_apache_chroot )
+        - (users_apache_chroot_remove is defined) and (users_apache_chroot_remove)
+        - (users_apache_chroot is defined) and (not users_apache_chroot)
 
     - name: Users Apache logrotation config in place
       ansible.builtin.template:
@@ -110,8 +110,8 @@
             cmd: /usr/sbin/logrotate -v /etc/logrotate.d/apache_users_logrotate
           register: users_apache_logrotate_run
           changed_when:
-            - ( "not running prerotate script, since no logs will be rotated" not in users_apache_logrotate_run.stderr )
-            - ( "not running postrotate script, since no logs were rotated" not in users_apache_logrotate_run.stderr )
+            - ("not running prerotate script, since no logs will be rotated" not in users_apache_logrotate_run.stderr)
+            - ("not running postrotate script, since no logs were rotated" not in users_apache_logrotate_run.stderr)
 
       when: users_apache_logrotate.stat.exists | bool
 
@@ -130,7 +130,23 @@
         minute: "0"
         day: "1"
         job: "/usr/local/bin/apache_data_usage_by_user {{ users_apache_bandwidth_email }}"
-      when: ( users_apache_bandwidth_email is defined ) and ( users_apache_bandwidth_email | length > 0 )
+      when: (users_apache_bandwidth_email is defined) and (users_apache_bandwidth_email | length > 0)
+
+    - name: Directory /etc/systemd/system/apache2.service.d present
+      ansible.builtin.file:
+        path: /etc/systemd/system/apache2.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: "Apache systemd configuration present for {{ users_basedir | regex_replace('^\/') }}"
+      ansible.builtin.template:
+        src: apache_systemd_basedir.conf.j2
+        dest: "/etc/systemd/system/apache2.service.d/{{ users_basedir | regex_replace('^\/') }}.conf"
+        mode: "0644"
+        owner: root
+        group: root
 
   tags:
     - users
