@@ -898,7 +898,7 @@
             state: edited
             conf:
               server: {}
-              mysqld:
+              mysqld: {}
               embedded: {}
               mariadb: {}
               "mariadb-10.11": {}
