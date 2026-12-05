@@ -23,7 +23,8 @@
 - name: mariadb
   src: https://git.coop/webarch/mariadb.git
   # https://git.coop/webarch/mariadb/-/releases
-  version: 4.2.0  # mariadb
+  # version: 4.2.0  # mariadb
+  version: master
   scm: git
 
 - name: php
