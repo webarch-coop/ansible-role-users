@@ -140,14 +140,6 @@
         group: root
         mode: "0755"
 
-    - name: "Apache systemd configuration present for {{ users_basedir | regex_replace('^\/') }}"
-      ansible.builtin.template:
-        src: apache_systemd_basedir.conf.j2
-        dest: "/etc/systemd/system/apache2.service.d/{{ users_basedir | regex_replace('^\/') }}.conf"
-        mode: "0644"
-        owner: root
-        group: root
-
   tags:
     - users
 ...
