@@ -43,11 +43,11 @@ before_script:
   - ansible-galaxy role list
 stages:
   - lint
+  # - forky
+  - bookworm
+  - noble
   - resolute
   - trixie
-  - bookworm
-  # - forky
-  - noble
 lint:
   image: registry.git.coop/webarch/containers/images/trixie:20261202
   stage: lint

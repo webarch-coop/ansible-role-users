@@ -886,12 +886,42 @@
       tags:
         - molecule-idempotence-notest
 
-    - name: Include MariaDB
+    - name: Include MariaDB for Debian Bookworm and Ubuntu Noble
       ansible.builtin.include_role:
         name: mariadb
       vars:  # noqa var-naming[no-role-prefix]
         mariadb: true
         mariadb_underscore_autoupdate: true
+        mariadb_config:
+          - name: MariaDB server configuration
+            path: /etc/mysql/mariadb.conf.d/50-server.cnf
+            state: edited
+            conf:
+              server: {}
+              mysqld:
+              embedded: {}
+              mariadb: {}
+              "mariadb-10.11": {}
+      when: ansible_facts.distribution_release is ansible.builtin.regex('^bookworm|noble$')
+      tags:
+        - molecule-idempotence-notest
+
+    - name: Include MariaDB for Debian Trixie and Forky and Ubuntu Resolute
+      ansible.builtin.include_role:
+        name: mariadb
+      vars:  # noqa var-naming[no-role-prefix]
+        mariadb: true
+        mariadb_underscore_autoupdate: true
+        mariadb_config:
+          - name: MariaDB server configuration
+            path: /etc/mysql/mariadb.conf.d/50-server.cnf
+            state: edited
+            conf:
+              server: {}
+              mariadbd: {}
+              embedded: {}
+              "mariadb-11.8": {}
+      when: ansible_facts.distribution_release is ansible.builtin.regex('^forky|resolute|trixie$')
       tags:
         - molecule-idempotence-notest
 
