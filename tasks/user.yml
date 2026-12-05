@@ -86,15 +86,30 @@
 
       when: user.key != "root"
 
-    - name: "SSH key pair present at {{ user.value.users_home | default(users_basedir + '/' + user.key) }}/.ssh/id_ed25519"
-      community.crypto.openssh_keypair:
-        path: "{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/.ssh/id_ed25519"
-        type: ed25519
-        comment: "{{ user.key }}@{{ inventory_hostname }}"
-        regenerate: fail
-        mode: "0600"
-        owner: "{{ user.key }}"
-        group: "{{ user.value.users_group | default(user.key) }}"
+    - name: SSk key pairs present
+      block:
+
+        - name: "SSH ed25519 key pair present at {{ user.value.users_home | default(users_basedir + '/' + user.key) }}/.ssh/id_ed25519"
+          community.crypto.openssh_keypair:
+            path: "{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/.ssh/id_ed25519"
+            type: ed25519
+            comment: "{{ user.key }}@{{ inventory_hostname }}"
+            regenerate: fail
+            mode: "0600"
+            owner: "{{ user.key }}"
+            group: "{{ user.value.users_group | default(user.key) }}"
+
+        - name: "SSH RSA 4096 key pair present at {{ user.value.users_home | default(users_basedir + '/' + user.key) }}/.ssh/id_rsa4096"
+          community.crypto.openssh_keypair:
+            path: "{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/.ssh/id_rsa4096"
+            type: rsa
+            size: 4096
+            comment: "{{ user.key }}@{{ inventory_hostname }}"
+            regenerate: fail
+            mode: "0600"
+            owner: "{{ user.key }}"
+            group: "{{ user.value.users_group | default(user.key) }}"
+
       when:
         - user.value.users_generate_ssh_key is ansible.builtin.defined
         - user.value.users_generate_ssh_key | ansible.builtin.bool
