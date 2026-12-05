@@ -36,7 +36,7 @@
               ansible.builtin.debug:
                 var: users_domain_nameserver_record_info.results
 
-            - name: Debug users_domain_nameserver_record_info.results | ansible.builtin.type_debug
+            - name: Debug users_domain_nameserver_record_info.results | ansible.builtin.type_debug  # noqa: jinja[spacing]
               ansible.builtin.debug:
                 msg: "{{ users_domain_nameserver_record_info.results | ansible.builtin.type_debug  }}"
 

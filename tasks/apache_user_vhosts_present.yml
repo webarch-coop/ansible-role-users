@@ -23,13 +23,20 @@
         backup: true
       register: users_apache_systemd_file
 
+    - name: Systemd daemon-reload  # noaq: no-changed-when
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+      when: users_apache_systemd_file.changed | anisble.builtin.bool
+
     - name: "Set a fact for the Apache MDomains to be used when users_cert is user for {{ user.key }}"
       ansible.builtin.set_fact:
-        users_apache_mdomains: "{{ users_apache_mdomain_first + (users_apache_server_names | ansible.builtin.difference(users_apache_mdomain_first) | sort) }}"
+        users_apache_mdomains: >-
+          {{ users_apache_mdomain_first + (users_apache_server_names | ansible.builtin.difference(users_apache_mdomain_first) | sort) }}
       vars:
         users_apache_mdomain_first:
           - "{{ user.key }}.{{ inventory_hostname }}"
-        users_apache_server_names: "{{ user.value.users_apache_virtual_hosts | community.general.json_query('*.users_apache_server_name') | sort }}"
+        users_apache_server_names: >-
+          {{ user.value.users_apache_virtual_hosts | community.general.json_query('*.users_apache_server_name') | sort }}
 
     - name: Debug users_apache_mdomains
       ansible.builtin.debug:
