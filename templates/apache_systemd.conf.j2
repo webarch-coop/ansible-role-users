@@ -1,7 +1,8 @@
 # {{ ansible_managed }}
 [Service]
 # https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#BindPaths=
+BindPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}//php-fpm.sock
+BindPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/logs
 BindReadOnlyPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/.htpasswd
 BindReadOnlyPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/{{ users_sites_dir }}
-BindPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/logs
 # vim: syntax=systemd{# vim: syntax=jinja2 #}
