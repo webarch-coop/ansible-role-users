@@ -26,7 +26,7 @@
     - name: Systemd daemon-reload  # noaq: no-changed-when
       ansible.builtin.systemd_service:
         daemon_reload: true
-      when: users_apache_systemd_file.changed | anisble.builtin.bool
+      when: users_apache_systemd_file.changed | ansible.builtin.bool
 
     - name: "Set a fact for the Apache MDomains to be used when users_cert is user for {{ user.key }}"
       ansible.builtin.set_fact:
