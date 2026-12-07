@@ -73,12 +73,20 @@
       changed_when: false
       when: users_apache_conf_check.stat.exists | bool
 
+    - name: Debug user.value.users_apache_virtual_hosts.items()
+      ansible.builtin.debug:
+        var: user.value.users_apache_virtual_hosts.items()
+        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}1{% else %}2{% endif %}"
+      tags:
+        - debug
+
     - name: "Apache sites-available file present for {{ user.key }}"
       ansible.builtin.template:
         src: apache.conf.j2
         dest: "/etc/apache2/sites-available/{{ user.key }}.conf"
         trim_blocks: true
         lstrip_blocks: true
+        backup: true
         mode: "0644"
         owner: root
         group: root

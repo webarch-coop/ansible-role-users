@@ -135,12 +135,14 @@
         - name: "Check that each DirectoryIndex appears to be a filename for {{ vhost.key }} VirtualHost for {{ user.key }}"
           ansible.builtin.assert:
             that:
-              - index is regex("^\w+\.\w+$")
+              - >-
+                (users_apache_index_file is ansible.builtin.regex("^\w+\.\w+$")) or
+                (users_apache_index_file == 'munin-cgi-html')
             quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
           loop: "{{ dir.value.users_apache_index }}"
           loop_control:
-            loop_var: index
-            label: "{{ index }}"
+            loop_var: users_apache_index_file
+            label: "{{ users_apache_index_file }}"
 
       when: dir.value.users_apache_index is defined
 
