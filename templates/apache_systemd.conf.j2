@@ -1,8 +1,30 @@
 # {{ ansible_managed }}
+# HOME is {{ user.value.users_home | default(users_basedir + '/' + user.key) }} for {{ user.key }}
+{% if (user.value.users_home | default(users_basedir + '/' + user.key) is ansible.builtin.regex('^[/]home[/]')) %}
+{%     if (users_systemd_apache.status.ProtectHome is ansible.builtin.defined) %}
+# Apache systemd ProtectHome is {{ users_systemd_apache.status.ProtectHome }}
 [Service]
-# https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#BindPaths=
+{%         if (users_systemd_apache.status.ProtectHome == "read-only") %}
+# Systemd ProtectHome is read-only
+ReadWritePaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/php-fpm.sock
+ReadWritePaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/logs
+{%         elif (users_systemd_apache.status.ProtectHome == "tmpfs") %}
+# Systemd ProtectHome is tmpfs
 BindPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/php-fpm.sock
 BindPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/logs
 BindReadOnlyPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/.htpasswd
 BindReadOnlyPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/{{ users_sites_dir }}
+{%         elif (users_systemd_apache.status.ProtectHome is ansible.builtin.regex('^1|yes|true$')) %}
+# Systemd ProtectHome is true
+ReadWritePaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/php-fpm.sock
+ReadWritePaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/logs
+ReadOnlyPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/.htpasswd
+ReadOnlyPaths=-{{ user.value.users_home | default(users_basedir + '/' + user.key) }}/{{ users_sites_dir }}
+{%         elif (users_systemd_apache.status.ProtectHome is ansible.builtin.regex('^0|false|no$')) %}
+# Systemd ProtectHome is false
+{%         endif %}
+{%     else %}
+# Systemd ProtectHome is not defined
+{%     endif %}
+{% endif %}
 # vim: syntax=systemd{# vim: syntax=jinja2 #}

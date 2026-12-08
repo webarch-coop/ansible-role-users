@@ -13,6 +13,25 @@
 - name: Generate Apache config and enable / disable the config and restart Apache
   block:
 
+    - name: Chech Apache systemd status
+      ansible.builtin.systemd:
+        name: apache2
+      register: users_systemd_apache
+
+    - name: Debug users_systemd_apache
+      ansible.builtin.debug:
+        var: users_systemd_apache
+        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+      tags:
+        - debug
+
+    - name: Debug users_systemd_apache.status.ProtectHome
+      ansible.builtin.debug:
+        var: users_systemd_apache.status.ProtectHome
+        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+      tags:
+        - debug
+
     - name: "Users Apache systemd config in place for {{ user.key }}"
       ansible.builtin.template:
         src: apache_systemd.conf.j2
