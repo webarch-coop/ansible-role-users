@@ -56,6 +56,10 @@ argument_specs:
         type: str
         required: true
         description: The directory used to mount chrooted users home directories, it needs to be a sub-directory of /var/www for suEXEC.
+      users_phpfpm_deny_multipart:
+        type: bool
+        required: true
+        description: Deny the use of Apache PHP multipart uploads.
       users_apache_index:
         type: list
         elements: str
@@ -154,6 +158,81 @@ argument_specs:
         choices:
           - slack
           - strict
+      users_etc_group:
+        type: list
+        elements: dict
+        required: false
+        description: Internal list of the contents of /etc/group generated using jc.
+        options:
+          group_name:
+            type: str
+            required: true
+            description: Group name.
+          password:
+            type: str
+            required: true
+            description: Group password.
+          gid:
+            type: int
+            required: true
+            description: Group ID.
+          members:
+            type: list
+            elements: str
+            required: true
+            description: Group members.
+      users_etc_group_b64encoded:
+        type: dict
+        required: false
+        description: Internal variable for the results form ansible.builtin.slurp /etc/group.
+      users_etc_passwd:
+        type: list
+        elements: dict
+        required: false
+        description: Internal list of the contents of /etc/passwd generated using jc.
+        options:
+          username:
+            type: str
+            required: true
+            description: Username.
+          password:
+            type: str
+            required: true
+            description: Group password.
+          gid:
+            type: int
+            required: true
+            description: Group ID.
+          uid:
+            type: int
+            required: true
+            description: User ID.
+          comment:
+            type: str
+            required: true
+            description: Comment.
+          home:
+            type: str
+            required: true
+            description: Home directory.
+          shell:
+            type: str
+            required: true
+            description: Shell.
+      users_etc_passwd_b64encoded:
+        type: dict
+        required: false
+        description: Internal variable for the results form ansible.builtin.slurp /etc/passwd.
+      users_existing:
+        type: list
+        elements: str
+        required: false
+        description: Internal list of users existing.
+      users_groups_existing:
+        type: list
+        elements: str
+        required: false
+        description: Internal list of users groups existing.
       users_forward:
         type: bool
         required: true
@@ -324,6 +403,10 @@ argument_specs:
         type: list
         required: true
         description: A list of users to update that starts as an empty array and is set as the role runs.
+      users_update_groups:
+        type: list
+        required: true
+        description: A list of users groups to update that starts as an empty array and is set as the role runs.
       users_update_strategy:
         type: str
         required: true
