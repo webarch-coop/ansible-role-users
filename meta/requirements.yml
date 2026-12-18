@@ -11,7 +11,7 @@
 - name: apache
   src: https://git.coop/webarch/apache.git
   # https://git.coop/webarch/apache/-/releases
-  version: 4.11.0  # apache
+  version: 4.12.0  # apache
   scm: git
 
 - name: apt
@@ -23,7 +23,7 @@
 - name: mariadb
   src: https://git.coop/webarch/mariadb.git
   # https://git.coop/webarch/mariadb/-/releases
-  version: 4.3.0  # mariadb
+  version: 4.3.1  # mariadb
   scm: git
 
 - name: php
